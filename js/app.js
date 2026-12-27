@@ -179,4 +179,16 @@ $('sample').hidden=$('so').hidden=!sample;$('so').hidden=sample;
 route();
 connect().then(s=>{store=s;s.watch(signedIn)},()=>{$('boot').textContent="The app couldn't start. Check your connection and reopen it."});
 addEventListener('visibilitychange',()=>{if(!document.hidden&&db&&!document.querySelector('dialog[open]')&&document.activeElement!==$('q')){render();offers()}});
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* app versions: the service worker keeps the app's files, so a new version is only on screen after a reload */
+const SW=navigator.serviceWorker;let newer=false;
+if(SW&&isSecureContext){let had=!!SW.controller;SW.addEventListener('controllerchange',()=>{newer=had;had=true});SW.register('sw.js').catch(()=>{})}
+const reopen=()=>{try{sessionStorage.setItem('updated','1')}catch{}location.reload()};
+$('fresh').onclick=async()=>{const b=$('fresh');if(newer)return reopen();b.disabled=true;
+ try{const r=await SW?.getRegistration();if(!r)return reopen();
+  await r.update();const w=r.installing||r.waiting;
+  if(w)await new Promise((ok,no)=>{const t=setTimeout(no,30000),f=()=>{if(w.state==='activated'){clearTimeout(t);ok()}else if(w.state==='redundant'){clearTimeout(t);no()}};w.addEventListener('statechange',f);f()});
+  if(w||newer)return reopen();
+  toast('You have the latest version.')}
+ catch{toast(navigator.onLine?"The new version couldn't load. Try again in a minute.":'No connection. Try again when you are online.')}
+ b.disabled=false};
+try{if(sessionStorage.getItem('updated')){sessionStorage.removeItem('updated');toast('The app is now on the latest version.')}}catch{}
