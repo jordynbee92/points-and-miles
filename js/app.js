@@ -1,10 +1,12 @@
 import {connect, sample} from './store.js';
 import {discover, filterOffers, loadOffers, reveal, searchOffers} from './discover.js';
 import {scene} from './banners.js';
+import {tripPicture} from './share.js';
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ic=(p,x='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${x}>${p}</svg>`;
 const PLANE='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z';
 const COPY=ic('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>');
+const SHARE=ic('<path d="M12 15V4M8 7.5L12 3.5l4 4M6.5 11H5v9.5h14V11h-1.5"/>');
 const V={home:['Home','<path d="M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5"/>'],trips:['Trips',`<path d="${PLANE}"/>`],credits:['Credits','<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.3 2"/>'],balances:['Balances','<path d="M5 20v-8M12 20V4M19 20v-5"/>'],cards:['Cards','<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>'],discover:['Discover','<circle cx="12" cy="12" r="8.5"/><path d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z"/>']};
 const G=[['bank','Bank points'],['air','Airlines'],['hotel','Hotels']];
 const S={programs:null,history:null,items:null,cards:null,trips:null};
@@ -22,7 +24,8 @@ const num=n=>typeof n==='number'?n.toLocaleString('en-US'):'Not read yet';
 const url=u=>/^https:\/\//.test(u||'')?u:null;
 /* The place line of a booking. An address opens in Google Maps: the app on a phone that has it, otherwise the website.
    leg.address wins. Without one, the address is read from the carrier line, after any company name ("Airbnb, 1 Main St, Town") */
-const place=l=>{let pre=l.carrier||'',at=String(l.address||'');if(!at&&l.type!=='flight'){const m=/^(?:(\D*?),\s*)?(\d+\w*\s.+)$/.exec(pre);if(m){pre=m[1]||'';at=m[2]}else if(l.type!=='car'&&pre.includes(',')){at=pre;pre=''}}
+const spot=l=>{let pre=l.carrier||'',at=String(l.address||'');if(!at&&l.type!=='flight'){const m=/^(?:(\D*?),\s*)?(\d+\w*\s.+)$/.exec(pre);if(m){pre=m[1]||'';at=m[2]}else if(l.type!=='car'&&pre.includes(',')){at=pre;pre=''}}return{pre,at}};
+const place=l=>{const{pre,at}=spot(l);
  return(pre?`<div class="s">${E(pre)}</div>`:'')+(at?`<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(at)}" target="_blank" rel="noopener" aria-label="${E(at)}, open in Google Maps">${ic('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')}<span>${E(at)}</span></a>`:'')};
 const src={check:'Read from the site',hand:'Entered by hand',aw:'AwardWallet',tracker:'Your May tracker'};
 
@@ -67,7 +70,7 @@ home(){const T=trips()[0],C=credits().filter(x=>x.d&&days(x.d)<=90).slice(0,5),P
  <h3 class="h" style="margin-top:28px">Card fees coming up<button data-go="cards">All cards</button></h3><ul class="rows">${F.map(c=>`<li><button class="go" data-go="cards" data-id="${E(c.id)}"><b>${E(c.name)}</b><div class="s">${E(wd(c.nf))}</div></button><span class="r n">$${num(c.fee)}</span></li>`).join('')||none('No fees in the next 4 months.')}</ul></section>
  <section><h3 class="h">Biggest balances<button data-go="balances">All balances</button></h3><ul class="rows">${P.map(p=>`<li><button class="go" data-go="balances" data-id="${E(p.id)}"><b>${E(p.name)}${own(p)}</b><div class="s">${E(state(p))}</div></button><span class="r n" style="font-size:18px">${num(p.balance)}</span></li>`).join('')||none('No balances yet.')}</ul></section></div></div>`},
 trips(){const T=trips();if(!T.length)return'<div class="empty"><b>No trips booked</b>New bookings in your personal email are added here on Sundays.</div>';
- return`<div class="pad" style="max-width:860px">${T.map(t=>{let last='';return`<article style="margin-bottom:40px">${hero(t,t.reason?`<p style="margin-top:12px">${E(t.reason)}</p>`:'')}${(t.legs||[]).map((l,i)=>{const h=l.date!==last?`<h3 class="day">${E(long(l.date))}</h3>`:'';last=l.date;const fl=l.type==='flight'&&l.from;
+ return`<div class="pad" style="max-width:860px">${T.map(t=>{let last='';return`<article style="margin-bottom:40px">${hero(t,t.reason?`<p style="margin-top:12px">${E(t.reason)}</p>`:'')}<div class="acts tr"><button class="btn" data-share="${E(t.id)}" aria-label="Share the ${E(t.title)} trip">${SHARE}Share trip</button></div>${(t.legs||[]).map((l,i)=>{const h=l.date!==last?`<h3 class="day">${E(long(l.date))}</h3>`:'';last=l.date;const fl=l.type==='flight'&&l.from;
   return`${h}<section class="leg"><div class="t">${E(l.time||(l.type==='hotel'?'Hotel':'Any time'))}${l.endTime?`<span>to ${E(l.endTime)}</span>`:''}${l.endDate?`<span>until ${E(wd(l.endDate))}</span>`:''}</div><div class="b"><div>${fl?`<div class="air" role="img" aria-label="${E(l.from)} to ${E(l.to)}">${E(l.from)}${ic(`<path d="${PLANE}"/>`)}${E(l.to)}</div>`:''}<h3${fl?' style="font-size:15px;margin-top:6px"':''}>${E(l.title)}</h3>${place(l)}${/^[\d-]+$/.test(l.phone||'')?`<div class="s">${E(l.phone)}</div>`:''}</div>
   ${(l.codes||[]).length?`<div class="codes" style="gap:10px 20px">${l.codes.map(c=>`<div class="lab">${E(c.label)}${code(c)}</div>`).join('')}</div>`:''}${l.missing?`<div class="miss"><p>${E(l.missing)}</p><button class="btn" data-leg="${i}" data-trip="${E(t.id)}">Add number</button></div>`:''}${(l.details||[]).length?`<ul class="dots s">${l.details.map(d=>`<li>${E(d)}</li>`).join('')}</ul>`:''}</div></section>`}).join('')}</article>`}).join('')}</div>`},
 credits(){const X=credits(),U=S.items.filter(i=>i.done),A=[['Use in the next 2 weeks',X.filter(x=>x.d&&days(x.d)<=14)],['Next 90 days',X.filter(x=>x.d&&days(x.d)>14&&days(x.d)<=90)],['Later',X.filter(x=>x.d&&days(x.d)>90)],['No end date shown',X.filter(x=>!x.d)]];
@@ -137,7 +140,7 @@ function sheet(e,v){const p=e.k==='bal'&&S.programs.find(x=>x.id===e.id),l=e.k==
 async function mark(id,done){const r='items/'+id;try{await db.doc(r).update({done});toast(done?'Marked used':'Put back',()=>db.doc(r).update({done:!done}))}catch{toast("That didn't save. Try again.")}}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied '+t)}catch{toast("Copying didn't work. Select the number and press Command C.")}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.go)go(d.go,d.id);else if(d.sel)go(view,d.sel);else if(filterOffers(d)){pushed=false;sel.discover=null;render(true);document.querySelector(d.offers?`[data-offers="${d.offers}"]`:`[data-offerbiz="${d.offerbiz}"]`)?.focus({preventScroll:true})}else if(d.edit)sheet({k:'bal',id:d.edit});else if(d.trip)sheet({k:'leg',id:d.trip,i:+d.leg});else if(d.copy)copy(d.copy);else if(d.done)mark(d.done,true);else if(d.redo)mark(d.redo,false)});
+ if(d.go)go(d.go,d.id);else if(d.sel)go(view,d.sel);else if(filterOffers(d)){pushed=false;sel.discover=null;render(true);document.querySelector(d.offers?`[data-offers="${d.offers}"]`:`[data-offerbiz="${d.offerbiz}"]`)?.focus({preventScroll:true})}else if(d.edit)sheet({k:'bal',id:d.edit});else if(d.share)shareTrip(d.share);else if(d.trip)sheet({k:'leg',id:d.trip,i:+d.leg});else if(d.copy)copy(d.copy);else if(d.done)mark(d.done,true);else if(d.redo)mark(d.redo,false)});
 $('back').onclick=()=>go(view);$('q').addEventListener('input',()=>render(true));
 $('cancel').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{ed=null});
 $('undo').onclick=async()=>{const u=undo;$('toast').hidden=true;try{await u?.()}catch{toast("Undo didn't work. Enter the old value again.")}};
@@ -150,6 +153,19 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();const bad=t=>$('er
  await db.doc('history/'+hid).set({p:id,d,b,s:'hand'});await db.doc('programs/'+id).set({...strip(p),balance:b,checked:d,source:'hand',failed:null,expires:$('exd').value||null});$('dlg').close();
  toast(whose(p)+' saved',async()=>{await db.doc('programs/'+id).set(strip(p));ph?await db.doc('history/'+hid).set(strip(ph)):await db.doc('history/'+hid).delete()})}
  catch{bad("That didn't save. Check your connection and try again.")}});
+
+/* share a trip as a picture. It is made as soon as the window opens, because a phone only opens its share menu right after a tap */
+let pic=null,turn=0;
+const canShare=f=>{try{return!!navigator.canShare?.({files:[f]})}catch{return false}},touch=matchMedia('(pointer:coarse)').matches;
+function shareTrip(id){const t=S.trips.find(x=>x.id===id);if(!t)return;$('sht').textContent=`Share ${t.title}`;$('shc').checked=true;$('sh').dataset.id=id;$('shw').hidden=!(t.legs||[]).some(l=>(l.codes||[]).length);$('sh').showModal();drawPic()}
+async function drawPic(){const n=++turn,t=S.trips.find(x=>x.id===$('sh').dataset.id),B=['shs','shy','shd'].map($);pic=null;B.forEach(b=>b.disabled=true);$('she').textContent='';$('shy').textContent='Copy picture';
+ try{const p=await tripPicture(t,$('shc').checked,{range,long,wd,spot,plane:PLANE});if(n!==turn)return;pic=p.file;p.canvas.setAttribute('role','img');p.canvas.setAttribute('aria-label',`Picture of the ${t.title} trip`);$('shp').replaceChildren(p.canvas);
+  $('shs').hidden=!(touch&&canShare(pic));$('shy').hidden=touch||!window.ClipboardItem;B.forEach(b=>b.disabled=false);$('shd').classList.toggle('p',$('shs').hidden)}
+ catch{if(n===turn){$('shp').replaceChildren();$('she').textContent="The picture couldn't be made. Close this and try again."}}}
+$('shc').onchange=drawPic;$('shx').onclick=()=>$('sh').close();$('sh').addEventListener('close',()=>{turn++;pic=null;$('shp').replaceChildren()});
+$('shs').onclick=async()=>{try{await navigator.share({files:[pic]});$('sh').close()}catch(e){if(e.name!=='AbortError')$('she').textContent="The share menu didn't open. Save the picture instead."}};
+$('shy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':pic})]);$('shy').textContent='Copied'}catch{$('she').textContent="Copying didn't work. Save the picture instead."}};
+$('shd').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(pic);a.download=pic.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 
 /* keyboard */
 document.addEventListener('keydown',e=>{if(!db||document.querySelector('dialog[open]'))return;const cmd=e.metaKey||e.ctrlKey,ty=e.target===$('q');
