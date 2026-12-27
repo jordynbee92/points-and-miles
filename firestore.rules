@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only the owner can read or change anything. Replace OWNER_ID with the user ID shown in Firebase under Authentication, Users.
+    match /owner/{person}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == person && person == 'OWNER_ID';
+    }
+  }
+}
