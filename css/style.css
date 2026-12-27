@@ -139,6 +139,7 @@ dialog input{display:block;width:100%;height:36px;margin-top:5px;padding:0 10px;
 #login label{width:100%;font-weight:500}#login input,#acct textarea{display:block;width:100%;min-height:44px;margin-top:5px;padding:0 12px;border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:10px;background:var(--bg);font:16px/1.4 inherit;font-size:16px}
 #login .btn{width:100%;min-height:44px}#login p:empty{display:none}#acct textarea{padding:10px 12px;resize:vertical}
 .out #side,.out #main{visibility:hidden}
+.own{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:9px;border:1px solid currentColor;font-weight:600;font-size:11.5px;line-height:1.4;font-style:normal;vertical-align:1px;color:var(--act)}.row[aria-pressed=true] .own{color:inherit}
 .ib{display:grid;flex:none;place-content:center;width:32px;height:32px;border-radius:8px;color:var(--soft)}.ib:hover{background:var(--hover)}#fresh:disabled svg{animation:turn 1s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#fresh:disabled svg{animation:none;opacity:.5}}
 .btn:disabled{opacity:.6}
 

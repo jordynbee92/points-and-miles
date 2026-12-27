@@ -28,6 +28,10 @@ const src={check:'Read from the site',hand:'Entered by hand',aw:'AwardWallet',tr
 
 /* derived data */
 const H=p=>S.history.filter(h=>h.p===p&&typeof h.b==='number'&&D(h.d)).sort((a,b)=>a.d<b.d?-1:1);
+/* a program with an owner belongs to someone else in the household: same list, with their name on it */
+const whose=p=>(p.owner?p.owner+"'s ":'')+p.name,own=p=>p.owner?`<em class="own">${E(p.owner)}</em>`:'';
+const unread=p=>typeof p.balance!=='number';
+const state=p=>unread(p)?p.failed||'Add it with Edit balance':stale(p)?'Old, last read '+(fd(p.checked)||'never'):change(p);
 const stale=p=>!!(p.failed||p.source==='tracker'||!p.checked||days(p.checked)<-8);
 const progs=()=>[...S.programs].sort((a,b)=>(a.order??0)-(b.order??0));
 const trips=()=>S.trips.filter(t=>D(t.start)&&days(t.end||t.start)>=0).sort((a,b)=>a.start<b.start?-1:1);
@@ -35,7 +39,7 @@ const nextFee=c=>{if(!D(c.feeDue)||!c.fee)return null;const y=+c.feeDue.slice(0,
 const cards=()=>S.cards.filter(c=>!c.closed).map(c=>({...c,nf:nextFee(c)})).sort((a,b)=>(a.nf||'9')<(b.nf||'9')?-1:(a.nf||'9')>(b.nf||'9')?1:String(a.name).localeCompare(String(b.name)));
 const past=()=>S.cards.filter(c=>c.closed).sort((a,b)=>a.opened<b.opened?1:-1);
 function credits(){const X=S.items.filter(i=>!i.done&&(!D(i.expires)||days(i.expires)>=-14)).map(i=>({id:i.id,t:i.title,d:D(i.expires)?i.expires:null,c:i.card,n:i.note,g:Array.isArray(i.tags)?i.tags:[],l:url(i.url)}));
- for(const p of S.programs)if(D(p.expires)&&p.balance>0)X.push({t:`${num(p.balance)} ${p.name} ${p.unit||'points'}`,d:p.expires,c:'',n:days(p.expires)<0?'This date has passed. Check whether they are still there.':'',l:url(p.url),g:{air:['Flights'],hotel:['Hotels']}[p.group]||[]});
+ for(const p of S.programs)if(D(p.expires)&&p.balance>0)X.push({t:`${num(p.balance)} ${whose(p)} ${p.unit||'points'}`,d:p.expires,c:'',n:days(p.expires)<0?'This date has passed. Check whether they are still there.':'',l:url(p.url),g:{air:['Flights'],hotel:['Hotels']}[p.group]||[]});
  return X.sort((a,b)=>(a.d||'9')<(b.d||'9')?-1:1)}
 const urgent=()=>credits().filter(x=>x.d&&days(x.d)>=0&&days(x.d)<=14);
 function change(p){const h=H(p.id);if(h.length<2)return'First reading';const a=h.at(-2),z=h.at(-1),c=z.b-a.b;return(c?`${c>0?'Up':'Down'} ${num(Math.abs(c))}`:'No change')+` since ${fd(a.d)}`}
@@ -61,7 +65,7 @@ home(){const T=trips()[0],C=credits().filter(x=>x.d&&days(x.d)<=90).slice(0,5),P
  return`<div class="pad">${T?hero(T,'',legs.length?`<ul class="mini">${legs.map(l=>`<li><span class="w">${E([wd(l.date),l.time].filter(Boolean).join(', '))}</span><b>${E(l.title)}</b>${(l.codes||[]).length?`<div class="codes">${code(l.codes[0])}</div>`:l.missing?'<button class="gap" data-go="trips">Needs a number</button>':''}</li>`).join('')}</ul>`:''):'<section class="hero"><h3 class="city">No trips booked</h3><p style="margin-top:12px">New bookings in your personal email are added here on Sundays.</p></section>'}
  <div class="two"><section><h3 class="h">Ending soon<button data-go="credits">All credits</button></h3><ul class="rows">${C.map(x=>`<li><div><b>${E(x.t)}</b><div class="s">${E([x.c,x.d&&'use by '+wd(x.d)].filter(Boolean).join(', '))}</div></div><span class="r${days(x.d)<=14?' warn':''}">${left(days(x.d))}</span></li>`).join('')||none('Nothing ends in the next 90 days.')}</ul>
  <h3 class="h" style="margin-top:28px">Card fees coming up<button data-go="cards">All cards</button></h3><ul class="rows">${F.map(c=>`<li><button class="go" data-go="cards" data-id="${E(c.id)}"><b>${E(c.name)}</b><div class="s">${E(wd(c.nf))}</div></button><span class="r n">$${num(c.fee)}</span></li>`).join('')||none('No fees in the next 4 months.')}</ul></section>
- <section><h3 class="h">Biggest balances<button data-go="balances">All balances</button></h3><ul class="rows">${P.map(p=>`<li><button class="go" data-go="balances" data-id="${E(p.id)}"><b>${E(p.name)}</b><div class="s">${E(stale(p)?'Old, last read '+(fd(p.checked)||'never'):change(p))}</div></button><span class="r n" style="font-size:18px">${num(p.balance)}</span></li>`).join('')||none('No balances yet.')}</ul></section></div></div>`},
+ <section><h3 class="h">Biggest balances<button data-go="balances">All balances</button></h3><ul class="rows">${P.map(p=>`<li><button class="go" data-go="balances" data-id="${E(p.id)}"><b>${E(p.name)}${own(p)}</b><div class="s">${E(state(p))}</div></button><span class="r n" style="font-size:18px">${num(p.balance)}</span></li>`).join('')||none('No balances yet.')}</ul></section></div></div>`},
 trips(){const T=trips();if(!T.length)return'<div class="empty"><b>No trips booked</b>New bookings in your personal email are added here on Sundays.</div>';
  return`<div class="pad" style="max-width:860px">${T.map(t=>{let last='';return`<article style="margin-bottom:40px">${hero(t,t.reason?`<p style="margin-top:12px">${E(t.reason)}</p>`:'')}${(t.legs||[]).map((l,i)=>{const h=l.date!==last?`<h3 class="day">${E(long(l.date))}</h3>`:'';last=l.date;const fl=l.type==='flight'&&l.from;
   return`${h}<section class="leg"><div class="t">${E(l.time||(l.type==='hotel'?'Hotel':'Any time'))}${l.endTime?`<span>to ${E(l.endTime)}</span>`:''}${l.endDate?`<span>until ${E(wd(l.endDate))}</span>`:''}</div><div class="b"><div>${fl?`<div class="air" role="img" aria-label="${E(l.from)} to ${E(l.to)}">${E(l.from)}${ic(`<path d="${PLANE}"/>`)}${E(l.to)}</div>`:''}<h3${fl?' style="font-size:15px;margin-top:6px"':''}>${E(l.title)}</h3>${place(l)}${/^[\d-]+$/.test(l.phone||'')?`<div class="s">${E(l.phone)}</div>`:''}</div>
@@ -69,11 +73,11 @@ trips(){const T=trips();if(!T.length)return'<div class="empty"><b>No trips booke
 credits(){const X=credits(),U=S.items.filter(i=>i.done),A=[['Use in the next 2 weeks',X.filter(x=>x.d&&days(x.d)<=14)],['Next 90 days',X.filter(x=>x.d&&days(x.d)>14&&days(x.d)<=90)],['Later',X.filter(x=>x.d&&days(x.d)>90)],['No end date shown',X.filter(x=>!x.d)]];
  return`<div class="pad" style="max-width:860px">${A.filter(a=>a[1].length).map(([t,r])=>`<section class="sec"><h3 class="h">${t}</h3><ul class="rows">${r.map(crRow).join('')}</ul></section>`).join('')||'<p class="s" style="margin-bottom:24px">No credits left to use.</p>'}${U.length?`<section class="sec"><h3 class="h">Used</h3><ul class="rows">${U.map(i=>`<li><div class="s">${E(i.title)}${i.card?`, ${E(i.card)}`:''}</div><button class="btn" data-redo="${E(i.id)}" aria-label="Put ${E(i.title)} back">Put back</button></li>`).join('')}</ul></section>`:''}</div>`},
 balances(){const P=progs(),p=P.find(x=>x.id===sel.balances)||P.find(x=>x.balance>0)||P[0];if(!p)return'<div class="empty">No programs saved yet.</div>';sel.balances=p.id;
- const o=stale(p),h=H(p.id),dl=[['Status',p.tier],['Expiration',D(p.expires)?fd(p.expires):p.expiryText],['Checked',fd(p.checked)||'Never'],['From',src[p.source]],['Note',p.note]].filter(x=>x[1]);
- return`<div class="split"><div class="list" id="list">${G.map(([k,t])=>{const r=P.filter(x=>x.group===k);return r.length?`<h3 style="--k:var(--${k})"><i></i>${t}</h3>${r.map(x=>`<button class="row" data-sel="${E(x.id)}" aria-pressed="${x.id===p.id}"><span class="a">${E(x.name)}</span><span class="v n">${num(x.balance)}</span><span class="u">${E(stale(x)?'Old, last read '+(fd(x.checked)||'never'):change(x))}</span></button>`).join('')}`:''}).join('')}</div>
- <div class="det" id="det"><h2>${E(p.name)}</h2><div class="num n">${num(p.balance)}</div><p class="s">${E(change(p))}</p>${o?`<p class="warn" style="margin-top:6px">This balance is old. ${E(p.failed||'It has not been checked lately')}.</p>`:''}
+ const o=!unread(p)&&stale(p),h=H(p.id),dl=[['Belongs to',p.owner],['Status',p.tier],['Expiration',D(p.expires)?fd(p.expires):p.expiryText],['Checked',fd(p.checked)||'Never'],['From',src[p.source]],['Note',p.note]].filter(x=>x[1]);
+ return`<div class="split"><div class="list" id="list">${G.map(([k,t])=>{const r=P.filter(x=>x.group===k);return r.length?`<h3 style="--k:var(--${k})"><i></i>${t}</h3>${r.map(x=>`<button class="row" data-sel="${E(x.id)}" aria-pressed="${x.id===p.id}"><span class="a">${E(x.name)}${own(x)}</span><span class="v n">${unread(x)?'':num(x.balance)}</span><span class="u">${E(state(x))}</span></button>`).join('')}`:''}).join('')}</div>
+ <div class="det" id="det"><h2>${E(whose(p))}</h2><div class="num n">${num(p.balance)}</div><p class="s">${E(unread(p)?state(p):change(p))}</p>${o?`<p class="warn" style="margin-top:6px">This balance is old. ${E(p.failed||'It has not been checked lately')}.</p>`:''}
  <div class="acts"><button class="btn p" data-edit="${E(p.id)}">Edit balance</button>${url(p.url)?`<a class="btn" href="${E(p.url)}" target="_blank" rel="noopener">Open website</a>`:''}</div>
- <div id="plot"><svg role="img" aria-label="${E(p.name)} balance over time"></svg><div id="tip" hidden></div></div>
+ <div id="plot"><svg role="img" aria-label="${E(whose(p))} balance over time"></svg><div id="tip" hidden></div></div>
  <dl>${dl.map(([a,b])=>`<div><dt>${a}</dt><dd>${E(b)}</dd></div>`).join('')}</dl>
  <h3 class="h">Past readings</h3><ul class="rows">${[...h].reverse().map(x=>`<li><div>${E(fd(x.d))}<span class="s">, ${E(src[x.s]||'')}</span></div><span class="r n">${num(x.b)}</span></li>`).join('')||none('None yet')}</ul></div></div>`},
 cards(){const C=cards(),Z=past(),c=[...C,...Z].find(x=>x.id===sel.cards)||C[0];if(!c)return'<div class="empty">No cards saved yet.</div>';sel.cards=c.id;
@@ -87,7 +91,7 @@ discover(){const v=discover({E,num,fd,days,url,chip,cards:S.cards,selected:sel.d
 function results(q){const m=(...a)=>a.some(x=>String(x??'').toLowerCase().includes(q)),X=[];
  for(const t of trips()){if(m(t.title,t.reason,t.travelers))X.push(['trips','',t.title,range(t)]);for(const l of t.legs||[])if(m(l.title,l.carrier,l.address,l.from,l.to,...(l.codes||[]).map(c=>c.code)))X.push(['trips','',l.title,[wd(l.date),l.time,(l.codes||[]).map(c=>c.code).join(', ')].filter(Boolean).join(', ')])}
  for(const x of credits())if(m(x.t,x.c,x.n,...x.g))X.push(['credits','',x.t,[x.c,x.d&&'use by '+wd(x.d)].filter(Boolean).join(', ')]);
- for(const p of progs())if(m(p.name,p.tier,p.note))X.push(['balances',p.id,p.name,num(p.balance)]);
+ for(const p of progs())if(m(whose(p),p.tier,p.note))X.push(['balances',p.id,whose(p),num(p.balance)]);
  for(const c of [...cards(),...past()])if(m(c.name,c.issuer,c.earns,...(c.perks||[])))X.push(['cards',c.id,c.name,c.closed||feeT(c)]);
  for(const o of searchOffers(q))X.push(['discover',o.id,o.name,[o.issuer,o.biz?'business card offer':'card offer'].join(', ')]);
  return`<div class="pad" style="max-width:760px"><ul class="rows">${X.map(x=>`<li><button class="go" data-go="${x[0]}" data-id="${E(x[1])}"><b>${E(x[2])}</b><div class="s">${E(x[3])}</div></button><span class="s">${V[x[0]][0]}</span></li>`).join('')||none('Nothing matches. Try a city, a card or a confirmation number.')}</ul></div>`}
@@ -98,7 +102,7 @@ function render(top){const q=$('q').value.trim().toLowerCase(),U=ready()?urgent(
  $('title').textContent=q?'Search':V[view][0];$('backt').textContent=V[view][0];
  document.body.className=(view==='home'||q?'home':'')+(pushed&&!q?' pushed':'');
  if(!ready())return;
- const P=S.programs,o=P.filter(stale).length,l=P.map(p=>p.checked||'').sort().at(-1);
+ const P=S.programs.filter(p=>!unread(p)),o=P.filter(stale).length,l=P.map(p=>p.checked||'').sort().at(-1);
  $('stat').textContent=P.length?`${P.length-o} of ${P.length} balances up to date. Last checked ${fd(l)}.`:'';
  const a=document.activeElement,inList=a?.closest?.('#list'),ls=$('list')?.scrollTop||0,ds=top?0:$('det')?.scrollTop||0,vs=top?0:$('view').scrollTop;
  $('view').innerHTML=q?results(q):R[view]();
@@ -128,7 +132,7 @@ $('view').addEventListener('pointerleave',()=>{const t=$('tip');if(t)t.hidden=tr
 function toast(t,u){clearTimeout(tm);undo=u;$('tt').textContent=t;$('undo').hidden=!u;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,9000)}
 const strip=({id,...r})=>r;
 function sheet(e,v){const p=e.k==='bal'&&S.programs.find(x=>x.id===e.id),l=e.k==='leg'&&S.trips.find(x=>x.id===e.id)?.legs?.[e.i];if(!p&&!l)return;ed=e;$('exl').hidden=!p;
- $('dt').textContent=p?p.name:l.title;$('dp').textContent=p?'This replaces the balance shown and adds today to its history.':'It shows on this trip, ready to copy.';$('bl').textContent=p?'Balance':'Confirmation number';
+ $('dt').textContent=p?whose(p):l.title;$('dp').textContent=p?'This replaces the balance shown and adds today to its history.':'It shows on this trip, ready to copy.';$('bl').textContent=p?'Balance':'Confirmation number';
  $('bal').inputMode=p?'numeric':'text';$('bal').value=v?.b??'';$('exd').value=v?.e??(p&&D(p.expires)?p.expires:'');$('err').textContent='';$('dlg').showModal();$('bal').focus()}
 async function mark(id,done){const r='items/'+id;try{await db.doc(r).update({done});toast(done?'Marked used':'Put back',()=>db.doc(r).update({done:!done}))}catch{toast("That didn't save. Try again.")}}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied '+t)}catch{toast("Copying didn't work. Select the number and press Command C.")}}
@@ -144,7 +148,7 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();const bad=t=>$('er
  const raw=$('bal').value.replace(/[,\s]/g,'');if(!/^\d{1,10}$/.test(raw))return bad('Enter the balance as a whole number.');
  const id=x.id,p=S.programs.find(p=>p.id===id),d=today(),hid=id+'_'+d,ph=S.history.find(h=>h.id===hid),b=+raw;
  await db.doc('history/'+hid).set({p:id,d,b,s:'hand'});await db.doc('programs/'+id).set({...strip(p),balance:b,checked:d,source:'hand',failed:null,expires:$('exd').value||null});$('dlg').close();
- toast(p.name+' saved',async()=>{await db.doc('programs/'+id).set(strip(p));ph?await db.doc('history/'+hid).set(strip(ph)):await db.doc('history/'+hid).delete()})}
+ toast(whose(p)+' saved',async()=>{await db.doc('programs/'+id).set(strip(p));ph?await db.doc('history/'+hid).set(strip(ph)):await db.doc('history/'+hid).delete()})}
  catch{bad("That didn't save. Check your connection and try again.")}});
 
 /* keyboard */
