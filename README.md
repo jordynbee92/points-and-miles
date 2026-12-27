@@ -7,3 +7,4 @@ Trips, points, credits and cards, as an app for a phone or a Mac. It is a plain 
 - `firestore.rules` is the database's lock. Changing it here does nothing until it is published in the Firebase console.
 - `js/app.js` draws the app, `js/store.js` picks where data comes from, and `js/cloud.js` talks to Firebase.
 - To ship a change, raise `VERSION` in `sw.js`.
+- `data/offers.json` holds the public card offers on the Discover tab, refreshed once a day. `js/discover.js` draws them. Run `node tools/check-offers.mjs` before publishing a new file.

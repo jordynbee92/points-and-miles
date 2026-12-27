@@ -1,13 +1,14 @@
 import {connect, sample} from './store.js';
+import {discover, filterOffers, loadOffers, reveal, searchOffers} from './discover.js';
 import {scene} from './banners.js';
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ic=(p,x='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${x}>${p}</svg>`;
 const PLANE='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z';
 const COPY=ic('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>');
-const V={home:['Home','<path d="M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5"/>'],trips:['Trips',`<path d="${PLANE}"/>`],credits:['Credits','<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.3 2"/>'],balances:['Balances','<path d="M5 20v-8M12 20V4M19 20v-5"/>'],cards:['Cards','<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>']};
+const V={home:['Home','<path d="M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5"/>'],trips:['Trips',`<path d="${PLANE}"/>`],credits:['Credits','<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.3 2"/>'],balances:['Balances','<path d="M5 20v-8M12 20V4M19 20v-5"/>'],cards:['Cards','<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>'],discover:['Discover','<circle cx="12" cy="12" r="8.5"/><path d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z"/>']};
 const G=[['bank','Bank points'],['air','Airlines'],['hotel','Hotels']];
 const S={programs:null,history:null,items:null,cards:null,trips:null};
-let db=null,view='home',sel={balances:null,cards:null},pushed=false,ed=null,undo=null,tm;
+let db=null,view='home',sel={balances:null,cards:null,discover:null},pushed=false,ed=null,undo=null,tm;
 
 /* dates and numbers */
 const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -77,12 +78,14 @@ cards(){const C=cards(),Z=past(),c=[...C,...Z].find(x=>x.id===sel.cards)||C[0];i
  const dl=[['Issuer',c.issuer],['Annual fee',c.closed?null:feeT(c)],['Next fee',c.nf&&`${fd(c.nf)}, in ${left(days(c.nf))}`],['Earns',c.earns],['Opened',fd(c.opened)],['Status',c.closed&&c.closed+(c.closedOn?' '+fd(c.closedOn):'')],['Welcome bonus',c.bonus]].filter(x=>x[1]);
  return`<div class="split"><div class="list" id="list">${[[`Annual fee, $${num(tot)} a year`,A],['No annual fee',B],['Past cards',Z]].map(([t,r])=>r.length?`<h3>${t}</h3>${r.map(row).join('')}`:'').join('')}</div>
  <div class="det" id="det">${chip(c,1)}${c.conflict?`<p class="warn" style="margin-bottom:14px">To check: ${E(c.conflict)}.</p>`:''}<dl>${dl.map(([a,b])=>`<div><dt>${a}</dt><dd>${E(b)}</dd></div>`).join('')}</dl>
- ${(c.perks||[]).length?`<h3 class="h">Perks</h3><ul class="dots">${c.perks.map(x=>`<li style="padding-block:3px">${E(x)}</li>`).join('')}</ul>`:''}${!c.closed&&!c.confirmed?'<p class="s" style="margin-top:20px">Fee and perks come from your May tracker and YNAB notes. You have not confirmed them yet.</p>':''}</div></div>`}};
+ ${(c.perks||[]).length?`<h3 class="h">Perks</h3><ul class="dots">${c.perks.map(x=>`<li style="padding-block:3px">${E(x)}</li>`).join('')}</ul>`:''}${!c.closed&&!c.confirmed?'<p class="s" style="margin-top:20px">Fee and perks come from your May tracker and YNAB notes. You have not confirmed them yet.</p>':''}</div></div>`},
+discover(){const v=discover({E,num,fd,days,url,chip,cards:S.cards,selected:sel.discover});if(v.id)sel.discover=v.id;return v.html}};
 function results(q){const m=(...a)=>a.some(x=>String(x??'').toLowerCase().includes(q)),X=[];
  for(const t of trips()){if(m(t.title,t.reason,t.travelers))X.push(['trips','',t.title,range(t)]);for(const l of t.legs||[])if(m(l.title,l.carrier,l.from,l.to,...(l.codes||[]).map(c=>c.code)))X.push(['trips','',l.title,[wd(l.date),l.time,(l.codes||[]).map(c=>c.code).join(', ')].filter(Boolean).join(', ')])}
  for(const x of credits())if(m(x.t,x.c,x.n,...x.g))X.push(['credits','',x.t,[x.c,x.d&&'use by '+wd(x.d)].filter(Boolean).join(', ')]);
  for(const p of progs())if(m(p.name,p.tier,p.note))X.push(['balances',p.id,p.name,num(p.balance)]);
  for(const c of [...cards(),...past()])if(m(c.name,c.issuer,c.earns,...(c.perks||[])))X.push(['cards',c.id,c.name,c.closed||feeT(c)]);
+ for(const o of searchOffers(q))X.push(['discover',o.id,o.name,[o.issuer,o.biz?'business card offer':'card offer'].join(', ')]);
  return`<div class="pad" style="max-width:760px"><ul class="rows">${X.map(x=>`<li><button class="go" data-go="${x[0]}" data-id="${E(x[1])}"><b>${E(x[2])}</b><div class="s">${E(x[3])}</div></button><span class="s">${V[x[0]][0]}</span></li>`).join('')||none('Nothing matches. Try a city, a card or a confirmation number.')}</ul></div>`}
 
 const ready=()=>Object.values(S).every(Boolean);
@@ -99,8 +102,10 @@ function render(top){const q=$('q').value.trim().toLowerCase(),U=ready()?urgent(
  if(inList)$('list')?.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
  if(!q&&view==='balances'){ro.disconnect();ro.observe($('plot'));chart()}
 }
-function go(v,id,push=!!id){if(!V[v])v='home';$('q').value='';view=v;pushed=push;if(id&&v in sel)sel[v]=id;const h='#'+v+(pushed?'-'+sel[v]:'');if(location.hash!==h)try{location.hash=h}catch{}render(true)}
-function route(){if(!location.hash)return;const m=/^#([a-z]+)(?:-(.+))?$/.exec(location.hash);if(!m||!V[m[1]])return;let id=m[2]||'';if(m[1]===view&&!!id===pushed&&(!id||sel[view]===id))return;view=m[1];pushed=!!id&&view in sel;if(pushed)sel[view]=id;$('q').value='';render(true)}
+function go(v,id,push=!!id){if(!V[v])v='home';$('q').value='';view=v;pushed=push;if(id&&v in sel)sel[v]=id;if(v==='discover'){if(id)reveal(id);offers()}const h='#'+v+(pushed?'-'+sel[v]:'');if(location.hash!==h)try{location.hash=h}catch{}render(true)}
+function route(){if(!location.hash)return;const m=/^#([a-z]+)(?:-(.+))?$/.exec(location.hash);if(!m||!V[m[1]])return;let id=m[2]||'';if(m[1]===view&&!!id===pushed&&(!id||sel[view]===id))return;view=m[1];pushed=!!id&&view in sel;if(pushed)sel[view]=id;if(view==='discover'){if(id)reveal(id);offers()}$('q').value='';render(true)}
+/* card offers are public and load on their own, apart from the private data */
+async function offers(){if(await loadOffers()){if(pushed&&sel.discover)reveal(sel.discover);if(view==='discover'||$('q').value)render()}}
 addEventListener('hashchange',route);
 
 /* chart */
@@ -124,7 +129,7 @@ function sheet(e,v){const p=e.k==='bal'&&S.programs.find(x=>x.id===e.id),l=e.k==
 async function mark(id,done){const r='items/'+id;try{await db.doc(r).update({done});toast(done?'Marked used':'Put back',()=>db.doc(r).update({done:!done}))}catch{toast("That didn't save. Try again.")}}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied '+t)}catch{toast("Copying didn't work. Select the number and press Command C.")}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.go)go(d.go,d.id);else if(d.sel)go(view,d.sel);else if(d.edit)sheet({k:'bal',id:d.edit});else if(d.trip)sheet({k:'leg',id:d.trip,i:+d.leg});else if(d.copy)copy(d.copy);else if(d.done)mark(d.done,true);else if(d.redo)mark(d.redo,false)});
+ if(d.go)go(d.go,d.id);else if(d.sel)go(view,d.sel);else if(filterOffers(d)){pushed=false;sel.discover=null;render(true);document.querySelector(d.offers?`[data-offers="${d.offers}"]`:`[data-offerbiz="${d.offerbiz}"]`)?.focus({preventScroll:true})}else if(d.edit)sheet({k:'bal',id:d.edit});else if(d.trip)sheet({k:'leg',id:d.trip,i:+d.leg});else if(d.copy)copy(d.copy);else if(d.done)mark(d.done,true);else if(d.redo)mark(d.redo,false)});
 $('back').onclick=()=>go(view);$('q').addEventListener('input',()=>render(true));
 $('cancel').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{ed=null});
 $('undo').onclick=async()=>{const u=undo;$('toast').hidden=true;try{await u?.()}catch{toast("Undo didn't work. Enter the old value again.")}};
@@ -162,12 +167,12 @@ function signedIn(yes){stops.forEach(f=>f?.());stops=[];document.documentElement
  if(!yes){document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('stat').textContent='';$('login').hidden=false;$('em').focus();return}
  $('login').hidden=true;$('pw').value='';db=store.open();
  for(const c of Object.keys(S))stops.push(db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({...d.data(),id:d.id}));render()},e=>fail(e?.code==='permission-denied'?"This login can't open the data. Sign out and use the owner's login.":"Your balances couldn't load. Reopen the app to try again.")));
- render()}
+ render();offers()}
 $('login').addEventListener('submit',async e=>{e.preventDefault();const b=$('go');b.disabled=true;$('le').textContent='';
  try{await store.signIn($('em').value.trim(),$('pw').value)}catch(x){$('le').textContent=x.code==='auth/network-request-failed'?'No connection. Try again when you are online.':x.code==='auth/too-many-requests'?'Too many tries. Wait a few minutes and try again.':"That email and password didn't match."}b.disabled=false});
 $('so').onclick=async()=>{$('acct').close();await store.signOut().catch(()=>{});location.reload()};
 $('sample').hidden=$('so').hidden=!sample;$('so').hidden=sample;
 route();
 connect().then(s=>{store=s;s.watch(signedIn)},()=>{$('boot').textContent="The app couldn't start. Check your connection and reopen it."});
-addEventListener('visibilitychange',()=>{if(!document.hidden&&db&&!document.querySelector('dialog[open]')&&document.activeElement!==$('q'))render()});
+addEventListener('visibilitychange',()=>{if(!document.hidden&&db&&!document.querySelector('dialog[open]')&&document.activeElement!==$('q')){render();offers()}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

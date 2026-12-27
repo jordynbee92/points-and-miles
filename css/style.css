@@ -141,6 +141,18 @@ dialog input{display:block;width:100%;height:36px;margin-top:5px;padding:0 10px;
 #more{display:grid;place-content:center;width:32px;height:32px;border-radius:8px;color:var(--soft)}#more:hover{background:var(--hover)}
 .btn:disabled{opacity:.6}
 
+/* discover */
+.filters{display:grid;gap:10px;padding:6px 10px 4px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:2px}
+.seg button{height:28px;border-radius:7px;text-align:center;font-weight:500}.seg button[aria-pressed=true]{background:var(--sel);color:#fff}
+.picks{display:flex;flex-wrap:wrap;gap:6px}
+.picks button{height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--line);font-size:13px}.picks button[aria-pressed=true]{border-color:var(--act);color:var(--act);font-weight:600;box-shadow:inset 0 0 0 1px var(--act)}
+.note{padding:6px 10px 0;font-size:12.5px;color:var(--soft)}.note.warn{color:var(--warn)}
+.row.of{align-items:start}.row.of .chip{grid-row:1/5;margin-top:3px}.row.of .a,.row.of .bonus,.row.of .u{grid-column:2/-1;white-space:normal}
+.row.of .bonus{font-size:16px;font-weight:700;letter-spacing:-.01em}.row.of .flag{color:var(--act);font-weight:500}.row.of[aria-pressed=true] .flag{color:#fff}
+.det .offer{font-size:clamp(30px,4vw,42px);font-weight:750;letter-spacing:-.035em;line-height:1.05;text-wrap:balance;margin-bottom:6px}
+.have{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--panel);max-width:60ch}.src{margin-top:16px;max-width:60ch}.src a{color:var(--act)}
+
 /* phone and narrow windows */
 @media(max-width:760px){
 body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;font-size:16px}
@@ -163,4 +175,6 @@ nav .c{display:none}nav .c.hot{display:block;position:absolute;top:0;left:calc(5
 .leg{grid-template-columns:minmax(0,1fr)}.leg .t{border-right:0;border-bottom:2px dashed var(--line);padding:12px 16px}.leg .b{padding:16px}.lab{font-size:14px}
 .cr{grid-template-columns:78px minmax(0,1fr)!important}.cr .do{grid-column:2;margin-top:6px}.do:empty{display:none}
 dialog input{height:44px}#more{width:44px;height:44px;margin-right:-10px}#toast{bottom:calc(76px + env(safe-area-inset-bottom))}#toast button{min-height:44px}
+.seg button{height:44px}.picks{gap:8px}.picks button{height:44px;border-radius:22px;padding:0 15px;font-size:15px}.note{font-size:14px}
+.row.of .bonus{font-size:18px}.row.of[aria-pressed=true] .flag{color:var(--act)}nav button{font-size:12px;letter-spacing:-.01em}
 }
