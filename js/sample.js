@@ -10,7 +10,7 @@ export function sampleData() {
   };
   add('bank-a', 'bank', 1, 'Example Bank Points', [[120, 18000], [60, 26500], [1, 31200]]);
   add('bank-b', 'bank', 2, 'Sample Card Rewards', [[90, 9000], [1, 4200]]);
-  add('bank-c', 'bank', 1.5, 'Example Bank Points', [[60, 8200], [1, 9100]], {owner: 'Sam'});
+  add('bank-c', 'bank', 1.5, 'Example Bank Points With a Long Name', [[60, 8200], [1, 9100]], {owner: 'Sam'});
   programs['bank-d'] = {name: 'Sample Card Rewards', group: 'bank', order: 2.5, balance: null, owner: 'Sam', expires: null, failed: null};
   add('air-a', 'air', 3, 'Example Air Miles', [[120, 40000], [45, 52000], [1, 47500]], {unit: 'miles', tier: 'Silver'});
   add('air-b', 'air', 4, 'Sample Airways', [[30, 1200]], {unit: 'miles', failed: 'The last check could not sign in'});

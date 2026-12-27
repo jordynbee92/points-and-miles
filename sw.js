@@ -1,6 +1,6 @@
 // Keeps the app's own files on the phone so it opens without a connection. Raise VERSION to ship an update, which shows the next time the app is opened or reloaded.
 // It never stores balances or trips: the data store looks after those.
-const VERSION = 'points-9';
+const VERSION = 'points-10';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const FILES = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/banners.js', 'js/store.js', 'js/discover.js', 'js/sample.js', 'js/config.js', 'js/cloud.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
