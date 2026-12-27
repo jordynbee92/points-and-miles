@@ -153,8 +153,8 @@ document.addEventListener('keydown',e=>{if(!db||document.querySelector('dialog[o
 async function applyUpdate(text){let u;try{u=JSON.parse(text)}catch{throw Error("That isn't a valid update.")}
  const plain=o=>o&&typeof o==='object'&&!Array.isArray(o);if(!plain(u)||!Object.keys(u).length)throw Error("That isn't a valid update.");
  for(const [c,rows] of Object.entries(u)){if(!(c in S)||!plain(rows))throw Error('Unknown section: '+c);for(const [id,d] of Object.entries(rows))if(!/^[\w-]{1,80}$/.test(id)||d!==null&&!plain(d))throw Error('Problem with '+c+' '+id)}
- let n=0;for(const [c,rows] of Object.entries(u))for(const [id,d] of Object.entries(rows)){const r=db.doc(c+'/'+id),old=S[c].find(x=>x.id===id);await(d===null?r.delete():r.set({...(old?strip(old):{}),...d}));n++}
- return n}
+ const all=[];for(const [c,rows] of Object.entries(u))for(const [id,d] of Object.entries(rows)){const r=db.doc(c+'/'+id),old=(S[c]||[]).find(x=>x.id===id);all.push(d===null?r.delete():r.set({...(old?strip(old):{}),...d}))}
+ await Promise.all(all);return all.length}
 $('more').onclick=()=>{$('ue').textContent='';$('ut').value='';$('acct').showModal()};
 $('uc').onclick=()=>$('acct').close();
 $('uf').addEventListener('submit',async e=>{e.preventDefault();const b=$('us');b.disabled=true;$('ue').textContent='';try{const n=await applyUpdate($('ut').value);$('acct').close();toast(n===1?'1 change saved':n+' changes saved')}catch(x){$('ue').textContent=x.code?"That didn't save. Check your connection and try again.":x.message}b.disabled=false});
