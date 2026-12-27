@@ -74,6 +74,7 @@ input::placeholder{color:var(--soft);opacity:1}
 .leg .t{background:var(--panel);padding:18px 14px;border-right:2px dashed var(--line);font-weight:650;font-size:16px;line-height:1.25}
 .leg .t span{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:2px}
 .leg .b{padding:16px 20px 18px;display:grid;gap:12px}
+.map{display:inline-flex;text-decoration:none;align-items:center;gap:6px;padding:3px 0;color:var(--act);font-size:14px}.map span{text-decoration:underline;text-underline-offset:3px}.map svg{width:16px;height:16px;flex:none}
 .leg h3{font-size:18px;font-weight:650;letter-spacing:-.01em}
 .air{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:750;letter-spacing:-.02em;line-height:1.1}
 .air svg{width:22px;height:22px;fill:var(--act);stroke:none;transform:rotate(90deg)}
@@ -172,7 +173,7 @@ nav .c{display:none}nav .c.hot{display:block;position:absolute;top:0;left:calc(5
 .pushed .split .list{display:none}.pushed .split .det{display:block;padding:12px 18px 36px}
 .row{padding:11px 10px}.row .v{font-size:17px}.row .u,.list h3{font-size:14px}.row[aria-pressed=true]{background:none;color:inherit}.row[aria-pressed=true] .u{color:var(--soft)}
 .btn{min-height:44px;padding:0 16px;border-radius:10px}.code{min-height:44px;font-size:17px}.h button{min-height:44px;font-size:16px}
-.leg{grid-template-columns:minmax(0,1fr)}.leg .t{border-right:0;border-bottom:2px dashed var(--line);padding:12px 16px}.leg .b{padding:16px}.lab{font-size:14px}
+.leg{grid-template-columns:minmax(0,1fr)}.leg .t{border-right:0;border-bottom:2px dashed var(--line);padding:12px 16px}.leg .b{padding:16px}.map{min-height:44px;font-size:16px}.map svg{width:20px;height:20px}.lab{font-size:14px}
 .cr{grid-template-columns:78px minmax(0,1fr)!important}.cr .do{grid-column:2;margin-top:6px}.do:empty{display:none}
 dialog input{height:44px}#more{width:44px;height:44px;margin-right:-10px}#toast{bottom:calc(76px + env(safe-area-inset-bottom))}#toast button{min-height:44px}
 .seg button{height:44px}.picks{gap:8px}.picks button{height:44px;border-radius:22px;padding:0 15px;font-size:15px}.note{font-size:14px}

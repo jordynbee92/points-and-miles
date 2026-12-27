@@ -29,7 +29,7 @@ export function sampleData() {
     trips: {
       'trip-a': {title: 'Lisbon', reason: 'Sample trip', start: day(24), end: day(29), travelers: 'Two travelers', legs: [
         {type: 'flight', date: day(24), time: '6:10 PM', endTime: '7:05 AM', from: 'BOS', to: 'LIS', title: 'Boston to Lisbon', carrier: 'Example Air 100', codes: [{label: 'Example Air', code: 'SAMPLE'}], details: ['Seats 12A and 12B']},
-        {type: 'hotel', date: day(25), endDate: day(29), time: '3:00 PM', title: 'Example Hotel', carrier: '1 Sample Street', codes: [], missing: 'No confirmation number yet.', details: ['4 nights']},
+        {type: 'hotel', date: day(25), endDate: day(29), time: '3:00 PM', title: 'Example Hotel', carrier: '1 Sample Street, Lisbon', codes: [], missing: 'No confirmation number yet.', details: ['4 nights']},
         {type: 'flight', date: day(29), time: '11:30 AM', endTime: '2:20 PM', from: 'LIS', to: 'BOS', title: 'Lisbon to Boston', carrier: 'Example Air 101', codes: [{label: 'Example Air', code: 'SAMPLE'}], details: []}
       ]}
     }
