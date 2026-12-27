@@ -85,6 +85,22 @@ export const SCENES = {
       + blocks(41, 380, 470, 18, 42, ink, lit, .4) + blocks(47, 590, 790, 16, 38, ink, lit, .45) + blocks(53, 852, 905, 16, 36, ink, lit, .45) + blocks(59, 0, 380, 16, 50, ink, lit, .35) + blocks(61, 1010, W, 16, 50, ink, lit, .35)
       + wheel(956, 136, 32, '#ffe3b8', 1.8) + P(box(900, 172, 118, 6), ink) + water('#0f2140', '#f0a98d');
   }},
+  houston: {sky: ['#1a1d4f', '#3a2f72'], mid: '#a0568a', glow: '#ff9a62', ground: '#14163f', draw() {
+    const mid = '#4a3d78', ink = '#1c1d4c', glass = '#5d5a9c', lit = '#ffdc96', r = rng(29);
+    const gable = (x, y, w) => { let d = `M${x} ${B}V${y}`; for (let i = 0; i < 4; i++) d += `v-7h${f(w / 9)}`; d += `h${f(w / 9)}`; for (let i = 0; i < 4; i++) d += `h${f(w / 9)}v7`; return d + `V${B}z`; };
+    const moon = O(888, 50, 30, '#ffe9cf') + O(878, 42, 6, '#efcdb4') + O(899, 58, 8, '#efcdb4') + O(896, 36, 3.5, '#efcdb4') + O(877, 62, 3.5, '#efcdb4');
+    const rocket = `<g transform="translate(806 42) rotate(68)">` + P('M-6 13L-13 24V13L-6 2zM6 13L13 24V13L6 2z', '#f0553f') + P('M-7 17V-8Q-6-22 0-28Q6-22 7-8V17z', '#fff3e6') + P('M-4.6-18Q-3-24 0-28Q3-24 4.6-18z', '#f0553f') + O(0, -7, 3.4, '#3a2f72') + P('M-4.5 18h9Q4 28 0 36Q-4 28-4.5 18z', '#ffd23f') + '</g>';
+    const stars = [[420, 30], [476, 62], [530, 22], [600, 50], [985, 28], [960, 88], [690, 20], [300, 40], [200, 70], [1100, 50], [1210, 26], [90, 34], [1320, 66]].map(([x, y], i) => O(x, y, i % 3 ? 1.3 : 2, '#fff', ' opacity=".8"')).join('');
+    return stars + moon + L('M452 172Q520 74 770 56', '#ffe9cf', 2.6, ' stroke-dasharray="2 9" stroke-linecap="round" opacity=".85"') + rocket
+      + blocks(63, 0, W, 26, 60, '#8a5088') + blocks(71, 0, 500, 24, 66, mid, lit, .22) + blocks(73, 860, W, 24, 66, mid, lit, .22) + blocks(79, 500, 860, 40, 74, mid, lit, .2)
+      + P(gable(538, 122, 45) + gable(556, 106, 45), '#7a4f86') + lights(r, 557, 112, 43, 70, lit, .4)
+      + P(poly(622, B, 622, 72, 630, 64, 664, 64, 664, B), ink) + lights(r, 622, 66, 42, 116, lit, .42)
+      + P('M680 184V84Q704 74 728 84V184z', glass) + L([688, 696, 704, 712, 720].map(x => `M${x} 82V${B}`).join(''), mid, 1.3)
+      + P(box(744, 112, 42) + box(750, 98, 30, 14) + poly(756, 98, 765, 84, 774, 98), ink) + lights(r, 744, 112, 42, 70, lit, .42)
+      + P(box(800, 122, 36) + 'M800 122Q818 108 836 122z', glass) + L('M800 134H836M800 146H836M800 158H836M800 170H836', mid, 1.3)
+      + P(box(934, 92, 26) + poly(938, 92, 941, 82, 953, 82, 956, 92) + box(946, 66, 2.4, 16), ink) + lights(r, 934, 92, 26, 90, lit, .45) + O(947, 66, 2.6, '#ffd23f')
+      + blocks(83, 0, 540, 14, 38, ink, lit, .4) + blocks(87, 590, 930, 12, 28, ink, lit, .42) + blocks(89, 962, W, 14, 40, ink, lit, .4) + water('#14163f', '#ff9a62', 13);
+  }},
   newyork: {sky: ['#2b1c4d', '#4d2d63'], mid: '#a85575', glow: '#ff9d6b', ground: '#1d1438', draw() {
     const mid = '#5a3a68', ink = '#251a45', lit = '#ffdf96', r = rng(19);
     const st = '#c98878', tw = x => P(box(x - 13, 92, 26) + box(x - 15, 88, 30, 5), st) + P(`M${x - 8} 146V116q0-7 4-12q3.500 5 3.500 12V146zM${x + .5} 146V116q0-7 3.500-12q4 5 4 12V146z`, '#6b3f5e');
@@ -238,6 +254,7 @@ export const SCENES = {
 // scene: words to look for in the title | airport codes
 const PLACES = {
   chicago: ['chicago, wrigley, navy pier', 'ORD MDW CHI'],
+  houston: ['houston, galleria, space center, johnson space center', 'IAH HOU'],
   newyork: ['new york, new york city, nyc, manhattan, brooklyn, broadway', 'JFK LGA EWR NYC'],
   vegas: ['las vegas, vegas', 'LAS'],
   sanfrancisco: ['san francisco, sf, bay area, golden gate, oakland, sausalito', 'SFO OAK'],
@@ -258,7 +275,7 @@ const PLACES = {
   forest: ['cabin, camping, lake, forest, national park, portland, oregon, olympic, redwood, yosemite, sequoia, maine, bar harbor, acadia, vermont, burlington, new hampshire, adirondacks, ozarks, hot springs, eureka springs, branson, minnesota, duluth, michigan, traverse city, wisconsin dells, vancouver, victoria, quebec, finland, norway, sweden', 'PDX PWM BGR BTV TVC DLH YVR YYJ'],
   oldtown: ['lisbon, porto, portugal, madrid, barcelona, seville, spain, florence, venice, milan, naples, amalfi, tuscany, sicily, italy, athens, greece, santorini, croatia, dubrovnik, split, prague, vienna, budapest, salzburg, munich, germany, berlin, amsterdam, brussels, bruges, copenhagen, stockholm, edinburgh, scotland, dublin, ireland, france, europe, istanbul, turkey, savannah, charleston, san miguel de allende, cartagena', 'LIS OPO MAD BCN SVQ FLR VCE MXP NAP PMO CTA ATH JTR DBV SPU PRG VIE BUD SZG MUC BER FRA AMS BRU CPH ARN EDI DUB NCE IST SAV CHS CTG'],
   countryside: ['napa, sonoma, wine country, farm, ranch, kentucky, lexington, iowa, des moines, nebraska, kansas, vineyard, finger lakes, amish country, lancaster, cotswolds', 'STS LEX DSM'],
-  city: ['boston, philadelphia, atlanta, dallas, fort worth, houston, austin, san antonio, nashville, memphis, st louis, saint louis, kansas city, minneapolis, st paul, detroit, cleveland, columbus, cincinnati, pittsburgh, indianapolis, milwaukee, baltimore, charlotte, raleigh, richmond, louisville, birmingham, jacksonville, oklahoma city, tulsa, omaha, sacramento, san jose, toronto, montreal, ottawa, mexico city, hong kong, singapore, seoul, shanghai, beijing, taipei, bangkok, sydney, melbourne, auckland, buenos aires, sao paulo, rio de janeiro', 'BOS PHL ATL DFW DAL IAH HOU AUS SAT BNA MEM STL MCI MSP DTW CLE CMH CVG PIT IND MKE BWI CLT RDU RIC SDF BHM JAX OKC TUL OMA SMF SJC YYZ YUL YOW MEX HKG SIN ICN PVG PEK TPE BKK SYD MEL AKL EZE GRU GIG']
+  city: ['boston, philadelphia, atlanta, dallas, fort worth, austin, san antonio, nashville, memphis, st louis, saint louis, kansas city, minneapolis, st paul, detroit, cleveland, columbus, cincinnati, pittsburgh, indianapolis, milwaukee, baltimore, charlotte, raleigh, richmond, louisville, birmingham, jacksonville, oklahoma city, tulsa, omaha, sacramento, san jose, toronto, montreal, ottawa, mexico city, hong kong, singapore, seoul, shanghai, beijing, taipei, bangkok, sydney, melbourne, auckland, buenos aires, sao paulo, rio de janeiro', 'BOS PHL ATL DFW DAL AUS SAT BNA MEM STL MCI MSP DTW CLE CMH CVG PIT IND MKE BWI CLT RDU RIC SDF BHM JAX OKC TUL OMA SMF SJC YYZ YUL YOW MEX HKG SIN ICN PVG PEK TPE BKK SYD MEL AKL EZE GRU GIG']
 };
 const words = [], codes = {};
 for (const [k, [w, c]] of Object.entries(PLACES)) { for (const x of w.split(', ')) words.push([x, k]); for (const x of c.split(' ')) codes[x] = k; }
